@@ -2326,26 +2326,28 @@ declare_builtin_function!(
 
         let base = translate_slice::<u8>(
             memory_mapping,
-            params.base as *const _ as u64,
+            params.base,
             params.base_len,
             check_aligned,
         )?;
 
         let exponent = translate_slice::<u8>(
             memory_mapping,
-            params.exponent as *const _ as u64,
+            params.exponent,
             params.exponent_len,
             check_aligned,
         )?;
 
         let modulus = translate_slice::<u8>(
             memory_mapping,
-            params.modulus as *const _ as u64,
+            params.modulus,
             params.modulus_len,
             check_aligned,
         )?;
 
-        let value = big_mod_exp(base, exponent, modulus);
+        let Some(value) = big_mod_exp(base, exponent, modulus) else {
+            return Err(SyscallError::InvalidAttribute.into());
+        };
 
         let modulus_len = params.modulus_len;
         let memory_mapping = invoke_context.memory_contexts.memory_mapping_mut()?;
